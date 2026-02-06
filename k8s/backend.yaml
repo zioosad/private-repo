@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app0
+  namespace: kiocoder-workspace
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-app0
+  template:
+    metadata:
+      labels:
+        app: node-app0
+    spec:
+      containers:
+      - name: node-app0
+        image: kiodeveloper/node-app0:1.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: MONGO_URI
+          value: "MONGO_URI=mongodb+srv://kiocoder_db_user:H8KhdHSi7HqghVKr@kiodeveloper.y5zgis5.mongodb.net/?appName=kiodeveloper"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app0
+  namespace: kiocoder-workspace
+spec:
+  selector:
+    app: node-app0
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP
+

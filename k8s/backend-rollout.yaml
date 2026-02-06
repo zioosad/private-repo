@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: node-app0
+  namespace: kiocoder-workspace
+spec:
+  replicas: 5
+  strategy:
+    canary:
+      steps:
+      - setWeight: 20
+      - pause: {duration: 10m}
+      - setWeight: 50
+      - pause: {duration: 10m}
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+      - name: node-app
+        image:  kiodeveloper/node-app:1.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: MONGO_URI
+          value: "mongodb+srv://kiocoder_db_user:H8KhdHSi7HqghVKr@kiodeveloper.y5zgis5.mongodb.net/?appName=kiodeveloper"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app0
+  namespace: kiocoder-workspace
+spec:
+  selector:
+    app: node-app0
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP
+
